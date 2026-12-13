@@ -28,7 +28,9 @@ Brug ikke IPv6-adresser, der skifter, når din internetudbyder giver dig et nyt 
 Prøv det på en OPNsense, du kan undvære, først, og tag en backup under **System → Configuration → Backups**.
 
 ```powershell
-tar -c install.sh src | ssh root@<OPNsense> "mkdir -p /root/os-unhole && tar -x -C /root/os-unhole && sh /root/os-unhole/install.sh"
+ssh root@<OPNsense> mkdir -p /root/os-unhole
+scp -r install.sh src root@<OPNsense>:/root/os-unhole/
+ssh root@<OPNsense> sh /root/os-unhole/install.sh
 ```
 
 Intet slås til af installationen. Fjern pluginnet igen med `sh /root/os-unhole/install.sh fjern`. En større opdatering af
