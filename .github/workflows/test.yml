@@ -19,9 +19,11 @@ jobs:
       - run: git clone -q --depth 1 https://github.com/opnsense/core .opnsense-core
       - uses: vmactions/freebsd-vm@v1
         with:
+          # Samme som OPNsense 26.7: FreeBSD 15.1 og PHP 8.5
+          release: "15.1"
           usesh: true
           prepare: |
-            pkg install -y php83 php83-ctype php83-dom php83-filter php83-gettext php83-session php83-simplexml php83-xml python3
+            pkg install -y php85 php85-ctype php85-dom php85-filter php85-gettext php85-session php85-simplexml php85-xml python3
             kldload pf || true
           run: |
             php tests/rules_test.php
