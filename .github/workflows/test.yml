@@ -17,14 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: git clone -q --depth 1 https://github.com/opnsense/core .opnsense-core
-      - uses: vmactions/freebsd-vm@v1
+      - uses: cross-platform-actions/action@v1.8.0
         with:
           # Samme som OPNsense 26.7: FreeBSD 15.1 og PHP 8.5
-          release: "15.1"
-          usesh: true
-          prepare: |
-            pkg install -y php85 php85-ctype php85-dom php85-filter php85-gettext php85-session php85-simplexml php85-xml python3
-            kldload pf || true
+          operating_system: freebsd
+          version: "15.1"
           run: |
-            php tests/rules_test.php
+            sudo pkg install -y php85 php85-ctype php85-dom php85-filter php85-gettext php85-session php85-simplexml php85-xml python3
+            sudo kldload pf || true
+            sudo php tests/rules_test.php
             python3 tests/monitor_test.py
