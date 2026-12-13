@@ -26,6 +26,7 @@ sleep 2
 configctl cron restart
 configctl filter reload
 if [ "$1" = fjern ]; then
+    pfctl -q -t unhole_bypass -T kill 2>/dev/null || true
     rm -f /var/run/unhole.json /var/run/unhole.json.lock /var/run/unhole_bypass.txt
     echo "Fjernet. Reglerne er taget ud. Indstillingerne ligger stadig i config.xml."
 else

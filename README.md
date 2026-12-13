@@ -12,6 +12,8 @@ DNS-server som `8.8.8.8`. Skriv IP-adresserne på dine unhole-servere under **Se
 
 - **Nettet mister ikke DNS på grund af reglerne.** Hvert minut spørger pluginnet serverne. Svarer den første ikke, bruges
   den næste. Svarer ingen, tages reglerne ud, til en af dem svarer igen. Der kan gå op til et minut, før det opdages.
+- **Gælder nye forbindelser.** En enhed, der allerede har en åben forbindelse til en anden DNS-server, beholder den, til
+  den lukkes. Efter en genstart af firewallen kan der også gå op til et minut, før reglerne er der.
 - **Dine egne regler røres ikke**, og dine egne port forwards vinder altid. Slås pluginnet fra, forsvinder dets regler.
 - **Aldrig mod internettet.** Net med en gateway bliver afvist og sprunget over.
 - **Altid undtaget:** unhole-serverne, firewallen selv og det, du skriver under Undtagelser. Har du andre DNS-servere med
