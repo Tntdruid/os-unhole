@@ -1,0 +1,5 @@
+<menu>
+    <Services>
+        <Unhole VisibleName="unhole" cssClass="fa fa-filter fa-fw" url="/ui/unhole"/>
+    </Services>
+</menu>

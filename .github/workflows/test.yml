@@ -1,0 +1,28 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: git clone -q --depth 1 https://github.com/opnsense/core .opnsense-core
+      - run: php tests/rules_test.php
+      - run: python3 tests/monitor_test.py
+      - run: shellcheck install.sh -e SC2086
+      - run: python3 -m compileall -q src tests
+  freebsd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: git clone -q --depth 1 https://github.com/opnsense/core .opnsense-core
+      - uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          prepare: |
+            pkg install -y php83 php83-ctype php83-dom php83-filter php83-gettext php83-session php83-simplexml php83-xml python3
+            kldload pf || true
+          run: |
+            php tests/rules_test.php
+            python3 tests/monitor_test.py

@@ -1,0 +1,9 @@
+<acl>
+    <page-services-unhole>
+        <name>Services: unhole</name>
+        <patterns>
+            <pattern>ui/unhole/*</pattern>
+            <pattern>api/unhole/*</pattern>
+        </patterns>
+    </page-services-unhole>
+</acl>

@@ -1,0 +1,3 @@
+Redirects or blocks DNS that tries to bypass your unhole servers, and blocks
+DNS over TLS. The servers are checked every minute: rules move to the next
+server that answers, and are removed when none of them do.
