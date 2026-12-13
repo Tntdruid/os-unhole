@@ -26,4 +26,5 @@ jobs:
             sudo pkg install -y php85 php85-ctype php85-dom php85-filter php85-gettext php85-session php85-simplexml php85-xml python3
             sudo kldload pf || true
             sudo php tests/rules_test.php
+            sudo ifconfig lo0 alias 127.0.0.2   # Linux har hele 127.0.0.0/8, FreeBSD kun .1
             python3 tests/monitor_test.py
