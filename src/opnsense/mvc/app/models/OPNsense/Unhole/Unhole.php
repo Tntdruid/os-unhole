@@ -17,15 +17,15 @@ class Unhole extends BaseModel
         };
         if ($general->enabled->isEqual('1')) {
             if (!$general->servers->getValues()) {
-                $fail('servers', 'Skriv mindst én unhole-server.');
+                $fail('servers', 'Enter at least one unhole server.');
             }
             if (!$general->interfaces->getValues()) {
-                $fail('interfaces', 'Vælg mindst ét net.');
+                $fail('interfaces', 'Select at least one network.');
             }
         }
         foreach ($general->servers->getValues() as $server) {
             if (preg_match('/^fe[89ab][0-9a-f]:/i', $server)) {
-                $fail('servers', "$server gælder kun på ét kabel. Brug serverens IPv4 eller en rigtig IPv6-adresse.");
+                $fail('servers', "$server is a link-local address. Use the IPv4 address of the server or a routable IPv6 address.");
             }
         }
         foreach ($general->interfaces->getValues() as $name) {
@@ -36,7 +36,7 @@ class Unhole extends BaseModel
                 in_array((string)$config->ipaddr, ['dhcp', 'ppp', 'pppoe', 'pptp', 'l2tp'])
             );
             if ($name == 'wan' || $outside) {
-                $fail('interfaces', strtoupper($name) . ' går ud mod internettet. Vælg kun dine egne net.');
+                $fail('interfaces', strtoupper($name) . ' faces the internet. Only select your own networks.');
             }
         }
         return $messages;

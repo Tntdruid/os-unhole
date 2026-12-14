@@ -1,60 +1,75 @@
+<p align="center"><img src="logo.svg" width="96" alt=""></p>
+
 # os-unhole
 
-Plugin til OPNsense, der sender al DNS gennem [unhole](https://github.com/Tntdruid/unhole), også fra enheder med en fast
-DNS-server som `8.8.8.8`. Skriv IP-adresserne på dine unhole-servere under **Services → unhole**.
+**English** · [Dansk](README.da.md)
 
-| DNS udenom | Hvad sker der |
+OPNsense plugin that sends all DNS through [unhole](https://github.com/Tntdruid/unhole), also from devices with a
+hard-coded DNS server such as `8.8.8.8`. Enter the IP addresses of your unhole servers under **Services → unhole**.
+
+| Bypassing DNS | What happens |
 |---|---|
-| Port 53, IPv4 | Sendes til den første unhole, der svarer (eller blokeres, hvis du vælger det) |
-| Port 53, IPv6 | Det samme, hvis du har skrevet en IPv6-server. Ellers blokeret, så enheden bruger IPv4 |
-| Port 853 (DoT og DoQ) | Blokeres, så enheden falder tilbage til almindelig DNS |
-| Port 443 (DoH) | **Fanges ikke.** Det ligner almindelig webtrafik. Bloker kendte DoH-servere med en liste i unhole |
+| Port 53, IPv4 | Sent to the first unhole server that answers (or blocked, if you choose that) |
+| Port 53, IPv6 | The same, if you have entered an IPv6 server. Otherwise blocked, so the device uses IPv4 |
+| Port 853 (DoT and DoQ) | Blocked, so the device falls back to plain DNS |
+| Port 443 (DoH) | **Not caught.** It looks like normal web traffic. Block known DoH servers with a list in unhole |
 
-- **Nettet mister ikke DNS på grund af reglerne.** Hvert minut spørger pluginnet serverne. Svarer den første ikke, bruges
-  den næste. Svarer ingen, tages reglerne ud, til en af dem svarer igen. Der kan gå op til et minut, før det opdages.
-- **Gælder nye forbindelser.** En enhed, der allerede har en åben forbindelse til en anden DNS-server, beholder den, til
-  den lukkes. Efter en genstart af firewallen kan der også gå op til et minut, før reglerne er der.
-- **Dine egne regler røres ikke**, og dine egne port forwards vinder altid. Slås pluginnet fra, forsvinder dets regler.
-- **Aldrig mod internettet.** Net med en gateway bliver afvist og sprunget over.
-- **Altid undtaget:** unhole-serverne, firewallen selv og det, du skriver under Undtagelser. Har du andre DNS-servere med
-  egen Unbound, fx Pi-hole, så skriv dem dér, ellers går de i stå. IPv4-adressen er nok: maskinens IPv6-adresser findes ud
-  fra dens netkort og undtages også. En helt ny adresse kan være op til et minut om at komme med.
+- **The rules do not take DNS down.** The plugin checks the servers every minute. If the first one does not answer, the
+  next one is used. If none of them answer, the rules are removed until one does. It can take up to a minute to notice.
+- **Applies to new connections.** A device that already has an open connection to another DNS server keeps it until it is
+  closed. After the firewall restarts, it can also take up to a minute before the rules are there.
+- **Your own rules are not touched**, and your own port forwards always win. Disable the plugin, and its rules are gone.
+- **Never towards the internet.** Networks with a gateway are rejected and skipped.
+- **Always exempt:** the unhole servers, the firewall itself, and what you enter under Exceptions. If you have other DNS
+  servers with their own Unbound, such as a Pi-hole, enter them there, or they will stop working. The IPv4 address is
+  enough: the IPv6 addresses of the machine are found from its network card and exempted too. It can take up to a minute
+  before a completely new address is included.
 
-Pluginnet erstatter ikke DHCP. Del stadig unhole ud som DNS-server, så enhederne spørger direkte. Er unhole på samme net
-som enheden, står firewallen som afsender for det, der bliver omdirigeret, for ellers kan svaret ikke finde tilbage.
-De opslag får derfor den første gruppe i unhole. Er unhole på et andet net, ses den rigtige enhed.
+The plugin does not replace DHCP. Keep handing out unhole as the DNS server, so that devices ask it directly. If unhole is
+on the same network as the device, redirected queries appear to come from the firewall, because the reply could not find its
+way back otherwise. Those queries therefore get the first group in unhole. If unhole is on another network, it sees the
+real device.
 
-Brug ikke IPv6-adresser, der skifter, når din internetudbyder giver dig et nyt net.
+Do not use IPv6 addresses that change when your internet provider gives you a new prefix.
 
 ## Installation
 
-Prøv det på en OPNsense, du kan undvære, først, og tag en backup under **System → Configuration → Backups**.
+Tested on OPNsense 26.7. Try it on an OPNsense you can do without first, and make a backup under **System → Configuration
+→ Backups**.
 
-```powershell
+```bash
+git clone https://github.com/Tntdruid/os-unhole
+cd os-unhole
 ssh root@<OPNsense> mkdir -p /root/os-unhole
 scp -r install.sh src root@<OPNsense>:/root/os-unhole/
 ssh root@<OPNsense> sh /root/os-unhole/install.sh
 ```
 
-Intet slås til af installationen. Fjern pluginnet igen med `sh /root/os-unhole/install.sh fjern`. En større opdatering af
-OPNsense kan kræve, at det installeres igen.
+Nothing is enabled by the installation. Remove the plugin again with `sh /root/os-unhole/install.sh remove`. A major
+OPNsense upgrade may require you to install it again.
 
-Går noget galt, så fjern reglerne fra konsollen: `rm /var/run/unhole.json; configctl filter reload`. De kommer igen inden
-for et minut, hvis pluginnet stadig er slået til.
+If something goes wrong, remove the rules from the console: `rm /var/run/unhole.json; configctl filter reload`. They are
+back within a minute if the plugin is still enabled.
 
-## Se, hvad det gør
+## See what it does
 
 ```sh
 configctl unhole status
 grep unhole /tmp/rules.debug
 ```
 
-## Test
+## Tests
 
 ```bash
 git clone --depth 1 https://github.com/opnsense/core .opnsense-core
-php tests/rules_test.php       # reglerne, lavet af OPNsense' egen kode
-python3 tests/monitor_test.py  # overvågningen
+php tests/rules_test.php       # the rules, made by OPNsense's own code
+python3 tests/monitor_test.py  # the monitoring
 ```
 
-På GitHub bliver reglerne også læst af `pfctl` på en rigtig FreeBSD.
+On GitHub, the rules are also read by `pfctl` on a real FreeBSD.
+
+The comments in the code are in Danish. This plugin is not made by or affiliated with OPNsense.
+
+## License
+
+[MIT](LICENSE)

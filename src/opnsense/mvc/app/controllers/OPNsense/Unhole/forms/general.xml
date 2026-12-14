@@ -1,44 +1,44 @@
 <form>
     <field>
         <id>unhole.general.enabled</id>
-        <label>Slå til</label>
+        <label>Enable</label>
         <type>checkbox</type>
-        <help>Laver firewall-reglerne. Slås det fra, forsvinder de igen, og dine egne regler er ikke rørt.</help>
+        <help>Creates the firewall rules. Turn it off and they are gone again. Your own rules are never touched.</help>
     </field>
     <field>
         <id>unhole.general.servers</id>
-        <label>unhole-servere</label>
+        <label>unhole servers</label>
         <type>select_multiple</type>
         <style>tokenize</style>
         <allownew>true</allownew>
-        <hint>10.10.1.4</hint>
-        <help>IP-adresserne på dine unhole-servere. Den første, der svarer, bliver brugt. IPv6 er valgfrit: uden en IPv6-server bliver DNS udenom over IPv6 blokeret, og enhederne bruger IPv4.</help>
+        <hint>192.168.1.4</hint>
+        <help>The IP addresses of your unhole servers. The first one that answers is used. IPv6 is optional: without an IPv6 server, bypassing DNS over IPv6 is blocked and the devices use IPv4.</help>
     </field>
     <field>
         <id>unhole.general.interfaces</id>
-        <label>Net</label>
+        <label>Networks</label>
         <type>select_multiple</type>
-        <help>De net, hvor DNS skal gennem unhole. Vælg aldrig WAN.</help>
+        <help>The networks where DNS must go through unhole. Never select WAN.</help>
     </field>
     <field>
         <id>unhole.general.mode</id>
-        <label>DNS udenom</label>
+        <label>Bypassing DNS</label>
         <type>dropdown</type>
-        <help>"Send til unhole" virker for alle enheder, men på samme net som unhole står firewallen som afsender i unhole. "Blokér" bevarer enhedens navn, men en enhed med fast indbygget DNS kan holde op med at virke.</help>
+        <help>"Send to unhole" works for all devices, but on the same network as unhole the firewall is shown as the client in unhole. "Block" makes devices ask unhole themselves, but a device with a built-in DNS server may stop working.</help>
     </field>
     <field>
         <id>unhole.general.dot</id>
-        <label>Blokér krypteret DNS</label>
+        <label>Block encrypted DNS</label>
         <type>checkbox</type>
-        <help>Blokerer port 853 (DNS over TLS og QUIC), så enhederne falder tilbage til almindelig DNS. DNS over HTTPS ligner almindelig webtrafik og fanges ikke her.</help>
+        <help>Blocks port 853 (DNS over TLS and QUIC), so devices fall back to plain DNS. DNS over HTTPS looks like normal web traffic and is not caught here.</help>
     </field>
     <field>
         <id>unhole.general.exempt</id>
-        <label>Undtagelser</label>
+        <label>Exceptions</label>
         <type>select_multiple</type>
         <style>tokenize</style>
         <allownew>true</allownew>
-        <hint>10.10.1.1</hint>
-        <help>IP-adresser eller net, der må spørge og spørges frit. Skriv andre DNS-servere her, fx Pi-hole med egen Unbound. IPv4-adressen er nok: maskinens IPv6-adresser bliver fundet og undtaget automatisk. unhole-serverne og firewallen selv er altid undtaget.</help>
+        <hint>192.168.1.5</hint>
+        <help>IP addresses or networks that may use, or be used as, any DNS server. Add other DNS servers here, such as a Pi-hole with its own Unbound. The IPv4 address is enough: the IPv6 addresses of the machine are found and exempted automatically. The unhole servers and the firewall itself are always exempt.</help>
     </field>
 </form>

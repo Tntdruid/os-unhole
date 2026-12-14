@@ -4,19 +4,19 @@
             // Tekst sættes altid med .text(), så intet udefra kan blive til HTML
             const rows = (data.servers || []).map(s => $('<tr>').append(
                 $('<td>').text(s.ip),
-                $('<td>').text(s.up ? 'Svarer' : 'Svarer ikke').addClass(s.up ? 'text-success' : 'text-danger'),
+                $('<td>').text(s.up ? 'Answers' : 'No answer').addClass(s.up ? 'text-success' : 'text-danger'),
                 $('<td>').text(s.up ? s.ms + ' ms' : s.error || ''),
-                $('<td>').text((data.active || []).includes(s.ip) ? 'I brug' : '')));
+                $('<td>').text((data.active || []).includes(s.ip) ? 'In use' : '')));
             $('#unholeServers').empty().append(rows);
             const also = data.active && data.active.length ? data.also || [] : [];
-            $('#unholeAlso').toggleClass('hidden', !also.length).text('Samme maskiner, også undtaget: ' + also.join(', '));
-            let text = 'Slået fra. Der er ingen regler i firewallen.', style = 'alert-info';
+            $('#unholeAlso').toggleClass('hidden', !also.length).text('Same machines, also exempt: ' + also.join(', '));
+            let text = 'Off. There are no rules in the firewall.', style = 'alert-info';
             if (data.status === 'failed') {
-                [text, style] = ['Kunne ikke hente status. Se loggen under System: Log Files: Backend.', 'alert-danger'];
+                [text, style] = ['Could not get the status. See the log under System: Log Files: Backend.', 'alert-danger'];
             } else if (data.enabled && (data.active || []).length) {
-                [text, style] = ['Slået til. DNS udenom bliver ' + (data.mode === 'block' ? 'blokeret.' : 'sendt til ' + data.active.join(' og ') + '.'), 'alert-success'];
+                [text, style] = ['On. Bypassing DNS is ' + (data.mode === 'block' ? 'blocked.' : 'sent to ' + data.active.join(' and ') + '.'), 'alert-success'];
             } else if (data.enabled) {
-                [text, style] = ['Ingen unhole-server svarer, så reglerne er taget ud, indtil en af dem svarer igen.', 'alert-warning'];
+                [text, style] = ['No unhole server answers, so the rules are removed until one of them answers again.', 'alert-warning'];
             }
             $('#unholeState').removeClass('alert-info alert-danger alert-success alert-warning hidden').addClass(style).text(text);
         }
@@ -55,7 +55,7 @@
 <br/>
 <div class="content-box">
     <table class="table table-condensed">
-        <thead><tr><th>Server</th><th>Tilstand</th><th>Svartid</th><th></th></tr></thead>
+        <thead><tr><th>Server</th><th>State</th><th>Response time</th><th></th></tr></thead>
         <tbody id="unholeServers"></tbody>
     </table>
     <p class="hidden" id="unholeAlso" style="padding: 0 8px"></p>

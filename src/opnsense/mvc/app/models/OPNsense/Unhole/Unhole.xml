@@ -1,7 +1,7 @@
 <model>
     <mount>//OPNsense/unhole</mount>
     <version>1.0.0</version>
-    <description>Send DNS gennem unhole</description>
+    <description>Send DNS through unhole</description>
     <items>
         <general>
             <enabled type="BooleanField">
@@ -12,7 +12,7 @@
                 <NetMaskAllowed>N</NetMaskAllowed>
                 <WildcardEnabled>N</WildcardEnabled>
                 <AsList>Y</AsList>
-                <ValidationMessage>Skriv gyldige IP-adresser uden /net.</ValidationMessage>
+                <ValidationMessage>Enter valid IP addresses without a prefix length.</ValidationMessage>
             </servers>
             <interfaces type="InterfaceField">
                 <Multiple>Y</Multiple>
@@ -25,8 +25,8 @@
                 <Required>Y</Required>
                 <Default>redirect</Default>
                 <OptionValues>
-                    <redirect>Send til unhole (anbefalet)</redirect>
-                    <block>Blokér</block>
+                    <redirect>Send to unhole (recommended)</redirect>
+                    <block>Block</block>
                 </OptionValues>
             </mode>
             <dot type="BooleanField">
@@ -36,7 +36,7 @@
             <exempt type="NetworkField">
                 <WildcardEnabled>N</WildcardEnabled>
                 <AsList>Y</AsList>
-                <ValidationMessage>Skriv gyldige IP-adresser eller net.</ValidationMessage>
+                <ValidationMessage>Enter valid IP addresses or networks.</ValidationMessage>
             </exempt>
         </general>
     </items>

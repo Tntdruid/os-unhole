@@ -98,7 +98,7 @@ function unhole_firewall($fw, $state = UNHOLE_STATE, $table = UNHOLE_TABLE)
     $bypass = implode("\n", unhole_bypass($fw, $servers, array_merge($general->exempt->getValues(), $seen['also']))) . "\n";
     /* pf afviser alle regler, hvis filen mangler, så uden den laver vi ingen */
     if (@file_put_contents($table, $bypass) !== strlen($bypass)) {
-        syslog(LOG_ERR, "unhole: kunne ikke skrive $table, ingen regler lavet");
+        syslog(LOG_ERR, "unhole: could not write $table, no rules created");
         return;
     }
     $fw->registerTable('unhole_bypass', true, $table);
@@ -110,7 +110,7 @@ function unhole_firewall($fw, $state = UNHOLE_STATE, $table = UNHOLE_TABLE)
         $interface = $mapping[$name] ?? null;
         /* aldrig mod internettet: så ville alle udefra kunne bruge unhole */
         if (empty($interface['if']) || !empty($interface['gateway']) || !empty($interface['gatewayv6'])) {
-            syslog(LOG_WARNING, "unhole: springer $name over, det er slået fra eller har en gateway");
+            syslog(LOG_WARNING, "unhole: skipping $name, it is disabled or has a gateway");
             continue;
         }
         $common = ['interface' => $name, 'protocol' => 'tcp/udp', '#ref' => 'ui/unhole'];
@@ -123,16 +123,16 @@ function unhole_firewall($fw, $state = UNHOLE_STATE, $table = UNHOLE_TABLE)
         };
         foreach (['inet', 'inet6'] as $family) {
             if ($general->dot->isEqual('1')) {
-                $block($family, '853', 'unhole: blokér krypteret DNS (DoT/DoQ)');
+                $block($family, '853', 'unhole: block encrypted DNS (DoT/DoQ)');
             }
             if (!$general->mode->isEqual('redirect') || empty($targets[$family])) {
-                $block($family, '53', 'unhole: blokér DNS udenom');
+                $block($family, '53', 'unhole: block bypassing DNS');
                 continue;
             }
             $target = $targets[$family];
             /* 700: efter dine egne port forwards (600), så de altid vinder */
             $nat = $common + [
-                'ipprotocol' => $family, 'to_port' => '53', 'natreflection' => 'disable', 'descr' => 'unhole: send DNS til unhole'
+                'ipprotocol' => $family, 'to_port' => '53', 'natreflection' => 'disable', 'descr' => 'unhole: send DNS to unhole'
             ];
             $fw->$forward(700, ['nordr' => true, 'from' => '<unhole_bypass>', 'to' => 'any'] + $nat);
             $fw->$forward(700, [
@@ -144,7 +144,7 @@ function unhole_firewall($fw, $state = UNHOLE_STATE, $table = UNHOLE_TABLE)
             if ($own !== null) {
                 $fw->$source(90, $common + [
                     'ipprotocol' => $family, 'from' => $name, 'to' => $target, 'dstport' => '53', 'target' => $own,
-                    'descr' => 'unhole: svar skal tilbage gennem firewallen'
+                    'descr' => 'unhole: replies must return through the firewall'
                 ]);
             }
         }

@@ -48,7 +48,7 @@ def probe(ip, port=53):
                 s.send(query)
                 reply = s.recv(4096)
         except socket.timeout:
-            error = "intet svar"
+            error = "no answer"
             continue
         except OSError as e:
             error = e.strerror or str(e)
@@ -56,7 +56,7 @@ def probe(ip, port=53):
             continue
         if len(reply) >= 12 and reply[:2] == query[:2] and reply[2] & 0x80 and not reply[3] & 15 and reply[6:8] != b"\0\0":
             return {"ip": ip, "up": True, "ms": round((time.monotonic() - start) * 1000)}
-        error = "svarer med en fejl"
+        error = "answers with an error"
     return {"ip": ip, "up": False, "error": error}
 
 
@@ -136,16 +136,16 @@ def run(force, port=53):
     new = sorted(set(result.get("also", {})) - set(seen)) if now else []
     if force or before != now or new:
         if force or before != now:
-            syslog.syslog(syslog.LOG_NOTICE, "unhole: DNS sendes nu til %s" % (" og ".join(now) or "ingen, reglerne er taget ud"))
+            syslog.syslog(syslog.LOG_NOTICE, "unhole: DNS now goes to %s" % (" and ".join(now) or "nobody, the rules are removed"))
         if new:
-            syslog.syslog(syslog.LOG_NOTICE, "unhole: undtager også %s" % ", ".join(new))
+            syslog.syslog(syslog.LOG_NOTICE, "unhole: also exempting %s" % ", ".join(new))
         subprocess.run(RELOAD, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
 
 def status():
     conf, state = settings(), load()
     known = {s.get("ip"): s for s in state.get("servers", [])} if abs(time.time() - state.get("time", 0)) < 600 else {}
-    servers = [known.get(ip, {"ip": ip, "up": False, "error": "ikke kontrolleret endnu"}) for ip in conf["servers"]]
+    servers = [known.get(ip, {"ip": ip, "up": False, "error": "not checked yet"}) for ip in conf["servers"]]
     return {"enabled": conf["enabled"], "mode": conf["mode"], "servers": servers,
             "also": sorted(state.get("also", {})) if known else [],
             "active": active(conf["servers"], [s["ip"] for s in servers if s["up"]]) if conf["enabled"] else []}

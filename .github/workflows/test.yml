@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v5
       - run: git clone -q --depth 1 https://github.com/opnsense/core .opnsense-core
       - run: php tests/rules_test.php
-      - name: Samme test mod den udgivne OPNsense 26.7
+      - name: Same test against the released OPNsense 26.7
         run: |
           git clone -q --depth 1 -b stable/26.7 https://github.com/opnsense/core .opnsense-core/26.7
           php tests/rules_test.php .opnsense-core/26.7

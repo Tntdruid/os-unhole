@@ -1,21 +1,27 @@
-# Ændringer
+# Changelog
+
+## 0.2 (2026-12-14)
+
+- The settings page, messages and installation script are now in English.
+- README in English and Danish, a logo, and the MIT license.
+- `install.sh remove` removes the plugin. `fjern` still works.
 
 ## 0.1.1 (2026-12-14)
 
-- Rettet: en undtaget Pi-hole eller anden DNS-server fik timeout på nye navne, fordi dens opslag over IPv6 blev blokeret.
-  Pluginnet finder nu selv IPv6-adresserne på de undtagne maskiner og på unhole-serverne og undtager dem også.
-- Websiden viser de adresser, der er fundet.
+- Fixed: an exempt Pi-hole or other DNS server timed out on new names, because its lookups over IPv6 were blocked. The
+  plugin now finds the IPv6 addresses of the exempt machines and the unhole servers by itself and exempts them too.
+- The web page shows the addresses it has found.
 
-Prøvet på OPNsense 26.7.11 med tre Pi-holes og IPv6.
+Tested on OPNsense 26.7.11 with three Pi-holes and IPv6.
 
 ## 0.1 (2026-12-13)
 
-Første udgave.
+First release.
 
-- Sender DNS udenom til den første unhole, der svarer, eller blokerer den.
-- Blokerer krypteret DNS på port 853 (DoT og DoQ).
-- Tjekker serverne hvert minut, skifter selv server og tager reglerne ud, hvis ingen svarer.
-- Side under Services → unhole med indstillinger og status.
-- `install.sh` installerer og fjerner pluginnet.
+- Sends bypassing DNS to the first unhole server that answers, or blocks it.
+- Blocks encrypted DNS on port 853 (DoT and DoQ).
+- Checks the servers every minute, switches server by itself, and removes the rules if none of them answer.
+- Page under Services → unhole with settings and status.
+- `install.sh` installs and removes the plugin.
 
-Prøvet på OPNsense 26.7. IPv6 er ikke prøvet i praksis.
+Tested on OPNsense 26.7. IPv6 has not been tested in practice.
