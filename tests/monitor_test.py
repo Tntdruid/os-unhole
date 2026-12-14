@@ -1,6 +1,7 @@
 """python3 tests/monitor_test.py"""
 import os
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -17,6 +18,8 @@ for name in ("fcntl", "syslog"):    # findes ikke på Windows
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "opnsense", "scripts", "unhole"))
 sys.dont_write_bytecode = True
 import monitor  # noqa: E402
+
+OUTPUT = monitor.output
 
 
 class Server:
@@ -53,15 +56,17 @@ class Tests(unittest.TestCase):
         self.b = Server("127.0.0.2", self.a.port)
         self.addCleanup(self.a.sock.close)
         self.addCleanup(self.b.sock.close)
+        self.network = {}
+        monitor.output = lambda *command: self.network.get(os.path.basename(command[0]), "")
         self.config()
 
     def reloaded(self, *args, **kw):
         self.reloads += 1
 
-    def config(self, enabled=1, servers="127.0.0.1,127.0.0.2"):
+    def config(self, enabled=1, servers="127.0.0.1,127.0.0.2", exempt=""):
         with open(monitor.CONFIG, "w", encoding="utf-8") as f:
             f.write("<opnsense><OPNsense><unhole><general><enabled>%d</enabled><servers>%s</servers><mode>redirect</mode>"
-                    "</general></unhole></OPNsense></opnsense>" % (enabled, servers))
+                    "<exempt>%s</exempt></general></unhole></OPNsense></opnsense>" % (enabled, servers, exempt))
 
     def check(self, force=False):
         before = self.reloads
@@ -104,7 +109,50 @@ class Tests(unittest.TestCase):
         self.assertEqual(monitor.load()["up"], [])
         with open(monitor.CONFIG, "w", encoding="utf-8") as f:
             f.write("<opnsense/>")
-        self.assertEqual(monitor.status(), {"enabled": False, "mode": "redirect", "servers": [], "active": []})
+        self.assertEqual(monitor.status(), {"enabled": False, "mode": "redirect", "servers": [], "also": [], "active": []})
+
+    def test_exempt_machines_keep_ipv6(self):
+        """Pi-hole var kun undtaget med IPv4. Dens Unbound spurgte over IPv6, blev blokeret og gik i stå."""
+        arp = ("? (10.0.0.1) at bc:24:11:00:00:01 on igc1 expires in 1196 seconds [ethernet]\n"
+               "? (10.0.0.9) at bc:24:11:00:00:09 on igc1 permanent [ethernet]\n"
+               "? (10.0.0.5) at (incomplete) on igc1 expired [ethernet]\n"
+               "? (127.0.0.1) at bc:24:11:00:00:04 on igc1 expires in 3 seconds [ethernet]\n")
+        ndp = ("Neighbor                             Linklayer Address  Netif Expire    1s 5s\n"
+               "fd00::1                              bc:24:11:00:00:01   igc1 23h59m58s S R\n"
+               "fe80::1%igc1                         bc:24:11:00:00:01   igc1 12s       R\n"
+               "fd00::4                              bc:24:11:00:00:04   igc1 23h59m58s S\n"
+               "fd00::9                              bc:24:11:00:00:09   igc1 23h59m58s S\n"
+               "fd00::5                              (incomplete)        igc1 permanent N\n"
+               "fd00::6                              bc:24:11:00:00:01   igc2 23h59m58s S\n")
+        self.network = {"arp": arp, "ndp": ndp}
+        self.config(exempt="10.0.0.1,10.0.0.5")
+        self.assertEqual(self.check()[0], 1)
+        self.assertEqual(monitor.status()["also"], ["fd00::1", "fd00::4"], "Pi-hole og unhole selv, ikke andre maskiner eller net")
+        self.assertEqual(self.check()[0], 0, "intet nyt")
+        self.network["ndp"] = ndp.replace("fd00::1 ", "fd00::a ")
+        self.assertEqual(self.check()[0], 1, "ny adresse")
+        self.assertEqual(monitor.status()["also"], ["fd00::1", "fd00::4", "fd00::a"])
+        self.network = {}
+        self.assertEqual(self.check()[0], 0, "adresserne huskes")
+        self.assertEqual(len(monitor.status()["also"]), 3)
+        state = monitor.load()
+        state["also"]["fd00::1"] -= monitor.REMEMBER
+        monitor.save(state)
+        self.assertEqual(self.check()[0], 0, "glemt uden grund til at genindlæse")
+        self.assertEqual(monitor.status()["also"], ["fd00::4", "fd00::a"])
+        self.config(exempt="")
+        self.check(force=True)
+        self.assertEqual(monitor.status()["also"], [], "fjernet som undtagelse")
+        self.network = {"arp": arp, "ndp": ndp}
+        self.config(exempt="10.0.0.0/30")
+        self.check(force=True)
+        self.assertEqual(monitor.status()["also"], ["fd00::1", "fd00::4"], "et helt net")
+
+    @unittest.skipUnless(sys.platform.startswith("freebsd"), "læser firewallens egne tabeller")
+    def test_real_neighbours(self):
+        monitor.output, monitor.subprocess = OUTPUT, subprocess
+        found = monitor.neighbours()
+        self.assertTrue(any("." in ip for ip, _ in found), found)
 
     def test_first_per_family(self):
         self.assertEqual(monitor.active(["fd00::1", "10.0.0.1", "10.0.0.2"], ["10.0.0.2", "10.0.0.1", "fd00::1"]), ["fd00::1", "10.0.0.1"])

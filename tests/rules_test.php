@@ -56,12 +56,12 @@ function config($general, $nat = '')
 
 const BASE = ['enabled' => 1, 'servers' => '10.10.1.4,10.10.1.17', 'interfaces' => 'lan', 'mode' => 'redirect', 'dot' => 1, 'exempt' => '10.10.1.1'];
 
-function rules($general, $up, $age = 0, $nat = '')
+function rules($general, $up, $age = 0, $nat = '', $also = [])
 {
     global $tmp;
     config($general + BASE, $nat);
     @unlink("$tmp/table");
-    file_put_contents("$tmp/state", json_encode(['time' => time() - $age, 'up' => $up]));
+    file_put_contents("$tmp/state", json_encode(['time' => time() - $age, 'up' => $up, 'also' => array_fill_keys($also, time())]));
     $v4 = fn($ip, $bits = 24) => ['ipaddr' => $ip, 'subnetbits' => $bits];
     $v6 = fn($ip, $ll = false) => ['ipaddr' => $ip, 'subnetbits' => 64, 'link-local' => $ll];
     $map = [
@@ -106,6 +106,7 @@ same('omdirigering på samme net', $nat, [
 ]);
 same('IPv6 uden server og DoT blokeres', $filter, [$block('igb1', 'inet', 853), $block('igb1', 'inet6', 853), $block('igb1', 'inet6', 53)]);
 same('undtagelser', $table, ['10.10.1.4', '10.10.1.17', '10.10.1.1', 'fe80::/10', '203.0.113.5', '10.10.1.253', '10.10.1.254', 'fd00:1::1', '10.20.0.1']);
+same('også andre adresser på undtagne maskiner', array_slice(rules([], ['10.10.1.4'], 0, '', ['fd00:1::53', 'skrald', '10.10.1.9'])[2], 0, 6), ['10.10.1.4', '10.10.1.17', '10.10.1.1', 'fd00:1::53', '10.10.1.9', 'fe80::/10']);
 same('tabellen peger på filen', $tables, "table <unhole_bypass> persist file \"$tmp/table\"\n");
 
 same('skifter til nummer to', rules([], ['10.10.1.17'])[0][2], "rdr pass on igb1 inet proto $P from {(igb1:network)} to {!$B} port {53} -> 10.10.1.17 port 53");

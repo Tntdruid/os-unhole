@@ -17,7 +17,8 @@ DNS-server som `8.8.8.8`. Skriv IP-adresserne på dine unhole-servere under **Se
 - **Dine egne regler røres ikke**, og dine egne port forwards vinder altid. Slås pluginnet fra, forsvinder dets regler.
 - **Aldrig mod internettet.** Net med en gateway bliver afvist og sprunget over.
 - **Altid undtaget:** unhole-serverne, firewallen selv og det, du skriver under Undtagelser. Har du andre DNS-servere med
-  egen Unbound, fx Pi-hole, så skriv dem dér, ellers går de i stå.
+  egen Unbound, fx Pi-hole, så skriv dem dér, ellers går de i stå. IPv4-adressen er nok: maskinens IPv6-adresser findes ud
+  fra dens netkort og undtages også. En helt ny adresse kan være op til et minut om at komme med.
 
 Pluginnet erstatter ikke DHCP. Del stadig unhole ud som DNS-server, så enhederne spørger direkte. Er unhole på samme net
 som enheden, står firewallen som afsender for det, der bliver omdirigeret, for ellers kan svaret ikke finde tilbage.

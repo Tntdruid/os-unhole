@@ -8,6 +8,8 @@
                 $('<td>').text(s.up ? s.ms + ' ms' : s.error || ''),
                 $('<td>').text((data.active || []).includes(s.ip) ? 'I brug' : '')));
             $('#unholeServers').empty().append(rows);
+            const also = data.active && data.active.length ? data.also || [] : [];
+            $('#unholeAlso').toggleClass('hidden', !also.length).text('Samme maskiner, også undtaget: ' + also.join(', '));
             let text = 'Slået fra. Der er ingen regler i firewallen.', style = 'alert-info';
             if (data.status === 'failed') {
                 [text, style] = ['Kunne ikke hente status. Se loggen under System: Log Files: Backend.', 'alert-danger'];
@@ -56,4 +58,5 @@
         <thead><tr><th>Server</th><th>Tilstand</th><th>Svartid</th><th></th></tr></thead>
         <tbody id="unholeServers"></tbody>
     </table>
+    <p class="hidden" id="unholeAlso" style="padding: 0 8px"></p>
 </div>

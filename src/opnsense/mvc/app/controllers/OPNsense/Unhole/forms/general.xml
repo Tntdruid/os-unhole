@@ -39,6 +39,6 @@
         <style>tokenize</style>
         <allownew>true</allownew>
         <hint>10.10.1.1</hint>
-        <help>IP-adresser eller net, der må spørge og spørges frit. Skriv andre DNS-servere her, fx Pi-hole med egen Unbound. unhole-serverne og firewallen selv er altid undtaget.</help>
+        <help>IP-adresser eller net, der må spørge og spørges frit. Skriv andre DNS-servere her, fx Pi-hole med egen Unbound. IPv4-adressen er nok: maskinens IPv6-adresser bliver fundet og undtaget automatisk. unhole-serverne og firewallen selv er altid undtaget.</help>
     </field>
 </form>

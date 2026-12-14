@@ -17,14 +17,24 @@ function unhole_cron()
     return $jobs;
 }
 
-/** Servere, der svarede ved seneste kontrol. En gammel kontrol tæller ikke. */
-function unhole_up($path = UNHOLE_STATE)
+/**
+ * Seneste kontrol: 'up' er servere, der svarede, og 'also' er andre adresser på de undtagne maskiner.
+ * En gammel kontrol tæller ikke.
+ */
+function unhole_state($path = UNHOLE_STATE)
 {
     $state = is_file($path) ? json_decode((string)file_get_contents($path), true) : null;
     if (!is_array($state) || !is_array($state['up'] ?? null) || abs(time() - (int)($state['time'] ?? 0)) > 600) {
-        return [];
+        return ['up' => [], 'also' => []];
     }
-    return array_filter($state['up'], 'is_string');
+    return [
+        'up' => array_filter($state['up'], 'is_string'),
+        /* én ugyldig linje i tabellen ville få pf til at afvise alle regler */
+        'also' => array_values(array_filter(
+            array_map('strval', array_keys((array)($state['also'] ?? []))),
+            fn($ip) => filter_var($ip, FILTER_VALIDATE_IP) !== false
+        ))
+    ];
 }
 
 /** Den første server pr. IP-version, der svarer, i den rækkefølge de er skrevet. */
@@ -80,11 +90,12 @@ function unhole_firewall($fw, $state = UNHOLE_STATE, $table = UNHOLE_TABLE)
         return;
     }
     $servers = $general->servers->getValues();
-    $targets = unhole_targets($servers, unhole_up($state));
+    $seen = unhole_state($state);
+    $targets = unhole_targets($servers, $seen['up']);
     if (!$targets) {
         return;
     }
-    $bypass = implode("\n", unhole_bypass($fw, $servers, $general->exempt->getValues())) . "\n";
+    $bypass = implode("\n", unhole_bypass($fw, $servers, array_merge($general->exempt->getValues(), $seen['also']))) . "\n";
     /* pf afviser alle regler, hvis filen mangler, så uden den laver vi ingen */
     if (@file_put_contents($table, $bypass) !== strlen($bypass)) {
         syslog(LOG_ERR, "unhole: kunne ikke skrive $table, ingen regler lavet");
